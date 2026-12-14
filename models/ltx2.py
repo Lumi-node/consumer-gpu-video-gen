@@ -2,14 +2,15 @@
 LTX-2 Optimized Pipeline
 
 Runs Lightricks' LTX-2 19B audio-video model with INT4 quantization on consumer GPUs.
-Original model requires ~67GB VRAM, optimized version runs in ~22GB.
+Recorded readings on an RTX 5090 (benchmarks/vram_usage.md): ~22GB allocated with INT4;
+the ~67GB bf16 figure is not a reading on that card.
 
-This is a massive model with:
+Components:
 - Gemma-3 text encoder (~27GB original)
 - 19B parameter transformer (~40GB original)
 - Video + Audio VAE decoders
 
-INT4 quantization makes it runnable on RTX 4090/5090 (24-32GB VRAM).
+Only the RTX 5090 (32GB) has been tried.
 """
 
 import os
@@ -32,8 +33,8 @@ class LTX2Pipeline:
     """
     Optimized LTX-2 pipeline for consumer GPUs.
 
-    Uses INT4 quantization to reduce VRAM from ~67GB to ~22GB,
-    making it runnable on RTX 4090, RTX 5090, and similar cards.
+    Uses INT4 quantization; memory allocated read ~22GB on an RTX 5090
+    (benchmarks/vram_usage.md). Other cards have not been tried.
 
     Example:
         pipeline = LTX2Pipeline(model_path="/path/to/LTX-2")

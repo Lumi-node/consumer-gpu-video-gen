@@ -2,7 +2,8 @@
 Wan 2.2 TI2V-5B Optimized Pipeline
 
 Runs Alibaba's Wan 2.2 Text-to-Video model with INT4 quantization on consumer GPUs.
-Original model requires ~25GB VRAM, optimized version runs in ~16GB peak.
+Recorded readings on an RTX 5090 (benchmarks/vram_usage.md): ~25GB allocated in bf16,
+~16GB with INT4.
 
 Supported resolutions (TI2V-5B):
 - 1280x704 (landscape)
@@ -30,8 +31,8 @@ class Wan22Pipeline:
     """
     Optimized Wan 2.2 TI2V-5B pipeline for consumer GPUs.
 
-    Uses INT4 quantization to reduce VRAM from ~25GB to ~16GB,
-    making it runnable on RTX 4090, RTX 5090, and similar cards.
+    Uses INT4 quantization; memory allocated read ~25GB in bf16 and ~16GB with INT4 on an
+    RTX 5090 (benchmarks/vram_usage.md). Other cards have not been tried.
 
     Example:
         pipeline = Wan22Pipeline(

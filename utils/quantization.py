@@ -2,10 +2,12 @@
 Quantization utilities for consumer GPU video generation.
 
 Uses the `quanto` library to apply INT4/INT8 quantization to large transformer models,
-reducing VRAM usage by 50-75% with minimal quality loss.
+reducing the memory the quantised weights take.
 
-INT4: ~75% VRAM reduction (67GB -> ~17GB)
-INT8: ~50% VRAM reduction (67GB -> ~34GB)
+Estimate, from bit width only: INT4 stores a weight in 4 bits instead of bf16's 16 (about
+75% less), INT8 in 8 bits (about 50% less); the scales quanto stores add a little. Recorded
+readings are in benchmarks/vram_usage.md: the Wan 2.2 transformer went from ~11 GB to ~3 GB,
+the LTX-2 transformer from ~40 GB to ~10 GB. Output quality has not been measured.
 """
 
 import torch
@@ -35,10 +37,9 @@ def quantize_model_int4(
     verbose: bool = True
 ) -> torch.nn.Module:
     """
-    Apply INT4 quantization to a model for ~75% VRAM reduction.
+    Apply INT4 quantization to a model (weights take about a quarter of their bf16 size).
 
-    This is the most aggressive quantization, reducing a 10GB model to ~2.5GB.
-    Best for running large models on limited VRAM.
+    This is the smallest option here. Weight-only: matrix multiplications still run in bf16.
 
     Args:
         model: PyTorch model to quantize (should be on CPU)
@@ -57,7 +58,7 @@ def quantize_model_int4(
     freeze(model)
 
     if verbose:
-        print("   INT4 quantization complete (~75% VRAM reduction)")
+        print("   INT4 quantization complete")
 
     return model
 
@@ -67,9 +68,9 @@ def quantize_model_int8(
     verbose: bool = True
 ) -> torch.nn.Module:
     """
-    Apply INT8 quantization to a model for ~50% VRAM reduction.
+    Apply INT8 quantization to a model (weights take about half of their bf16 size).
 
-    Less aggressive than INT4, with slightly better quality preservation.
+    Larger than INT4. Quality against INT4 has not been measured here.
     Use when you have more VRAM headroom.
 
     Args:
@@ -89,7 +90,7 @@ def quantize_model_int8(
     freeze(model)
 
     if verbose:
-        print("   INT8 quantization complete (~50% VRAM reduction)")
+        print("   INT8 quantization complete")
 
     return model
 
@@ -125,7 +126,8 @@ def estimate_vram_savings(
     quantization: QuantizationType
 ) -> dict:
     """
-    Estimate VRAM savings from quantization.
+    Estimate VRAM savings from quantization, from bit width alone (4/16 and 8/16 of bf16;
+    ignores scales and activations).
 
     Args:
         original_size_gb: Original model size in GB

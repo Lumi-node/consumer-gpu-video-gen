@@ -3,7 +3,7 @@
 Wan 2.2 TI2V-5B Example
 
 Generates a video using the optimized Wan 2.2 pipeline with INT4 quantization.
-Requires ~16GB VRAM instead of ~25GB.
+About 16GB allocated on an RTX 5090 with INT4, ~25GB in bf16 (benchmarks/vram_usage.md).
 """
 
 import os

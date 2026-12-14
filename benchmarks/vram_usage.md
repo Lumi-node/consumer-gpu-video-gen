@@ -9,8 +9,8 @@ Tested on NVIDIA RTX 5090 (32GB VRAM) with CUDA 12.8, PyTorch 2.9.1
 | T5 Text Encoder | ~11 GB | ~11 GB (not quantized) |
 | VAE | ~3 GB | ~3 GB (not quantized) |
 | DiT Transformer | ~11 GB | ~3 GB |
-| **Peak During Inference** | ~25 GB | ~16 GB |
-| **Peak During VAE Decode** | - | ~15 GB (after offload) |
+| **Reading during inference** | ~25 GB | ~16 GB |
+| **Reading during VAE decode** | - | ~15 GB (after offload) |
 
 ### Generation Settings
 - Resolution: 1280x704 (landscape)
@@ -25,7 +25,7 @@ Tested on NVIDIA RTX 5090 (32GB VRAM) with CUDA 12.8, PyTorch 2.9.1
 | Gemma-3 Text Encoder | ~27 GB | ~8 GB |
 | Transformer | ~40 GB | ~10 GB |
 | VAE + Audio | ~5 GB | ~5 GB (not quantized) |
-| **Peak During Inference** | ~67 GB | ~22 GB |
+| **Reading during inference** | ~67 GB | ~22 GB |
 
 ### Generation Settings
 - Resolution: 640x448 (reduced)
@@ -33,30 +33,20 @@ Tested on NVIDIA RTX 5090 (32GB VRAM) with CUDA 12.8, PyTorch 2.9.1
 - Steps: 25
 - Time: ~60 seconds
 
-## Memory Reduction Summary
+## Estimate: weight size by bit width
 
-| Quantization | Memory Reduction | Quality Impact |
-|--------------|------------------|----------------|
-| INT4 | ~75% | Minimal |
-| INT8 | ~50% | Very minimal |
-| None | 0% | Baseline |
+This is arithmetic, not a measurement. bf16 stores a weight in 16 bits, INT8 in 8 and INT4
+in 4, so the weights alone take about 50% (INT8) or 25% (INT4) of their bf16 size, plus the
+scales `quanto` stores. The component rows above agree for the quantised parts (Wan 2.2
+transformer ~11 GB to ~3 GB; LTX-2 transformer ~40 GB to ~10 GB). The whole-run readings fall
+by less (Wan 2.2 ~25 GB to ~16 GB, about 36%) because the text encoder and VAE are not
+quantised there. No INT8 reading was recorded, and output quality was not measured for any
+setting.
 
-## Tips for Lower VRAM GPUs
+## Other GPUs
 
-### RTX 4090 (24GB)
-- Use INT4 quantization
-- Reduce frames to 17-25
-- Wan 2.2 works well
-- LTX-2 may be tight
-
-### RTX 3090 (24GB)
-- Same as RTX 4090
-- May need smaller resolution for LTX-2
-
-### RTX 4080 (16GB)
-- Wan 2.2 with INT4 is borderline
-- Reduce frames to 17
-- LTX-2 unlikely to work
+Only the RTX 5090 was used. No reading exists for a 24 GB or 16 GB card, so no claim is made
+for them.
 
 ---
 
@@ -65,7 +55,7 @@ Tested on NVIDIA RTX 5090 (32GB VRAM) with CUDA 12.8, PyTorch 2.9.1
 The figures above predate `benchmarks/benchmark.py` and should be re-measured with it.
 Two known issues with how they were produced:
 
-- **The "peak" rows are not peaks.** They were read via `utils.memory.get_vram_usage`,
+- **The "reading" rows are not peaks.** They were read via `utils.memory.get_vram_usage`,
   which calls `torch.cuda.memory_allocated()` — the allocation at the instant of the
   call, not the maximum. Transient spikes (notably VAE decode) are undercounted. The
   new harness uses `max_memory_allocated()` and `max_memory_reserved()`; the latter is

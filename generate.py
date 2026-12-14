@@ -3,7 +3,8 @@
 Consumer GPU Video Generation CLI
 
 Generate videos using Wan 2.2 or LTX-2 with INT4 optimization on consumer GPUs.
-Reduces VRAM requirements by 50-75%, enabling large models on 24-32GB cards.
+Stores the largest model parts as 4-bit integers; see benchmarks/vram_usage.md for the
+memory readings (one RTX 5090, 32GB).
 
 Examples:
     # Wan 2.2 (recommended for most users)
@@ -42,8 +43,8 @@ Examples:
         --checkpoint /path/to/LTX-2
 
 Supported Models:
-  wan22   - Alibaba Wan 2.2 TI2V-5B (~16GB VRAM with INT4)
-  ltx2    - Lightricks LTX-2 19B (~22GB VRAM with INT4)
+  wan22   - Alibaba Wan 2.2 TI2V-5B (~16GB allocated with INT4, RTX 5090 reading)
+  ltx2    - Lightricks LTX-2 19B (~22GB allocated with INT4, RTX 5090 reading)
         """
     )
 

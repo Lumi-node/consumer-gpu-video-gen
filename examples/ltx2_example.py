@@ -3,7 +3,7 @@
 LTX-2 Example
 
 Generates a video using the optimized LTX-2 pipeline with INT4 quantization.
-Requires ~22GB VRAM instead of ~67GB.
+About 22GB allocated on an RTX 5090 with INT4 (benchmarks/vram_usage.md).
 """
 
 import os
