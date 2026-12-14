@@ -131,12 +131,12 @@ class TestStepCache(unittest.TestCase):
 
     def test_install_and_uninstall_restore_forward(self):
         model = CountingTransformer()
-        original = model.forward
+        original = model.forward  # bound methods are rebuilt per access: compare with ==, not is
         cache = StepCache(model, StepCachePolicy(total_steps=4), verbose=False)
         cache.install()
-        self.assertIsNot(model.forward, original)
+        self.assertNotEqual(model.forward, original)
         cache.uninstall()
-        self.assertIs(model.forward, original)
+        self.assertEqual(model.forward, original)
 
     def test_double_install_raises(self):
         model = CountingTransformer()
@@ -150,14 +150,14 @@ class TestStepCache(unittest.TestCase):
 
     def test_context_manager_restores_on_exception(self):
         model = CountingTransformer()
-        original = model.forward
+        original = model.forward  # bound methods are rebuilt per access: compare with ==, not is
         cache = StepCache(model, StepCachePolicy(total_steps=4), verbose=False)
         try:
             with cache:
                 raise ValueError("boom")
         except ValueError:
             pass
-        self.assertIs(model.forward, original)
+        self.assertEqual(model.forward, original)
 
     def test_caching_reduces_real_forward_count(self):
         model = CountingTransformer()
