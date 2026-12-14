@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # The tests need only the CPU build of PyTorch (for the step-cache tests).
+      # requirements.txt is not installed: it pulls the CUDA build and the model libraries.
+      - name: Install test dependencies
+        run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Syntax check
+        run: python -m compileall -q generate.py models utils benchmarks examples tests
+      - name: Import check
+        run: |
+          python -c "import utils.precision, utils.cache_policy, utils.bench_config, utils.bench_report, utils.caching, utils.memory, utils.profiling, utils.fp4"
+          python generate.py --help > /dev/null
+          python benchmarks/benchmark.py --help > /dev/null
+      - name: Tests
+        run: python -m unittest discover -s tests -t . -v
